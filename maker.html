@@ -27,10 +27,14 @@ textarea{min-height:170px;resize:vertical;line-height:1.5}
 .big .te{color:inherit;opacity:.85;font-size:15px;display:block;margin:2px 0 0}
 .red{background:#8e1b1b;color:#fff}.gold{background:#c9a24a;color:#2a1608}.green{background:#1fa855;color:#fff}.plain{background:#fff;color:#2a1608;border:2px solid #d8c29a}
 .big:disabled{opacity:.55}
-.designs{display:flex;gap:10px;flex-wrap:wrap}
-.design{flex:1 1 140px;border:3px solid #d8c29a;border-radius:14px;background:#fff;padding:14px;text-align:center;font-size:18px;font-weight:bold;cursor:pointer}
-.design .em{font-size:38px;display:block}
-.design.sel{border-color:#8e1b1b;background:#fff3dc}
+.designs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:62vh;overflow-y:auto;padding:4px;border:2px solid #eadcc1;border-radius:14px;background:#fff8ec;-webkit-overflow-scrolling:touch}
+@media (min-width:520px){.designs{grid-template-columns:repeat(4,1fr)}}
+.design{position:relative;border:3px solid #e6d6b8;border-radius:12px;background:#fff;padding:0 0 6px;text-align:center;font-size:14px;font-weight:bold;cursor:pointer;overflow:hidden;font-family:inherit;color:#2a1608;line-height:1.25}
+.design img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee;margin-bottom:5px}
+.design .dte{display:block;font-weight:normal;font-size:12px;color:#8a5a2b}
+.design.sel{border-color:#8e1b1b;background:#fff3dc;box-shadow:0 0 0 2px #8e1b1b}
+.design.sel:after{content:"✓";position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:#8e1b1b;color:#fff;font-size:17px;line-height:26px}
+.selname{margin-top:8px;font-size:16px}
 .vrow{display:flex;gap:10px}.vrow .big{margin-top:0;font-size:17px;padding:16px 8px}
 .voicebox{background:#fff;border:2px dashed #d8c29a;border-radius:12px;padding:12px;margin-top:10px;display:none}
 .voicebox.on{display:block}
@@ -83,6 +87,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.5}
 <section class="screen" id="sMake">
   <label class="lbl">1. Design <span class="te">డిజైన్ ఎంచుకోండి</span></label>
   <div class="designs" id="designs"></div>
+  <div class="selname">Selected: <b id="selName"></b> <button class="small" id="demoBtn" type="button" style="margin:0 0 0 6px">👁 See sample</button></div>
 
   <label class="lbl" for="to">2. To <span class="te">ఎవరికి</span></label>
   <input type="text" id="to" placeholder="Example: Ravi">
@@ -198,7 +203,11 @@ async function afterLogin(){
 
 /* ---------------- designs ---------------- */
 let design=DESIGNS[0];
-function drawDesigns(){$('designs').innerHTML='';DESIGNS.forEach(d=>{const b=document.createElement('button');b.type='button';b.className='design'+(d.id===design.id?' sel':'');b.innerHTML='<span class="em">'+d.emoji+'</span>'+d.name;b.onclick=()=>{design=d;drawDesigns();prev()};$('designs').appendChild(b)})}
+function drawDesigns(){$('designs').innerHTML='';DESIGNS.forEach(d=>{const b=document.createElement('button');b.type='button';b.className='design'+(d.id===design.id?' sel':'');b.dataset.id=d.id;
+  b.innerHTML='<img src="previews/'+d.id+'-s.webp" alt="" loading="lazy" width="240" height="320">'+d.emoji+' '+d.name+'<span class="dte">'+(d.nameTe||'')+'</span>';
+  b.onclick=()=>{design=d;$('designs').querySelectorAll('.design').forEach(x=>x.classList.toggle('sel',x.dataset.id===d.id));$('selName').textContent=d.emoji+' '+d.name;prev()};$('designs').appendChild(b)});
+  $('selName').textContent=design.emoji+' '+design.name}
+$('demoBtn').onclick=()=>window.open(CFG.siteUrl+'?c=demo-'+design.id,'_blank');
 drawDesigns();
 function prev(){const t=formatTo($('to').value,design),f=formatFrom($('from').value,design);
   $('toPrev').textContent=t?'Card will show: '+t:'';$('fromPrev').textContent=f?'Card will show: '+f.replace('\n',' '):''}
@@ -270,7 +279,7 @@ $('createBtn').onclick=async()=>{
     btn.innerHTML='<span class="spin"></span>Saving card…';
     const {data,error}=await sb.from('cards').insert({design:design.id,to_name:to,message:msg,from_name:from,voice_path}).select('id').single();
     if(error)throw error;
-    lastLink=CFG.siteUrl+'?c='+data.id;
+    lastLink=CFG.siteUrl+design.id+'/?c='+data.id; // design folder = right WhatsApp preview picture
     lastShare=design.shareText(to,from,lastLink);
     $('cardLink').textContent=lastLink;busy(btn,false);show('sDone');
   }catch(e){
