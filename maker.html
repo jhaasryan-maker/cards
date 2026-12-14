@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Card Maker</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8e1b1b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,"Noto Sans Telugu",sans-serif;background:#fbf4e8;color:#2a1608;font-size:18px;line-height:1.4;padding-bottom:40px}
+header{background:linear-gradient(160deg,#8e1b1b,#5c0d12);color:#f6dc8a;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:22px}
+header button{background:none;border:1px solid rgba(246,220,138,.6);color:#f6dc8a;border-radius:18px;padding:6px 12px;font-size:13px}
+main{max-width:560px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.on{display:block}
+label.lbl{display:block;font-weight:bold;font-size:19px;margin:18px 0 6px}
+.te{font-weight:normal;color:#8a5a2b;font-size:15px;margin-left:6px}
+input[type=text],input[type=email],textarea{width:100%;font-size:19px;padding:14px;border:2px solid #d8c29a;border-radius:12px;background:#fff;font-family:inherit;color:#2a1608}
+input:focus,textarea:focus{outline:none;border-color:#8e1b1b}
+textarea{min-height:170px;resize:vertical;line-height:1.5}
+.hint{font-size:14px;color:#7a6a55;margin-top:5px}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:18px;font-size:21px;font-weight:bold;margin-top:14px;cursor:pointer;font-family:inherit}
+.big .te{color:inherit;opacity:.85;font-size:15px;display:block;margin:2px 0 0}
+.red{background:#8e1b1b;color:#fff}.gold{background:#c9a24a;color:#2a1608}.green{background:#1fa855;color:#fff}.plain{background:#fff;color:#2a1608;border:2px solid #d8c29a}
+.big:disabled{opacity:.55}
+.designs{display:flex;gap:10px;flex-wrap:wrap}
+.design{flex:1 1 140px;border:3px solid #d8c29a;border-radius:14px;background:#fff;padding:14px;text-align:center;font-size:18px;font-weight:bold;cursor:pointer}
+.design .em{font-size:38px;display:block}
+.design.sel{border-color:#8e1b1b;background:#fff3dc}
+.vrow{display:flex;gap:10px}.vrow .big{margin-top:0;font-size:17px;padding:16px 8px}
+.voicebox{background:#fff;border:2px dashed #d8c29a;border-radius:12px;padding:12px;margin-top:10px;display:none}
+.voicebox.on{display:block}
+.voicebox audio{width:100%;margin-top:8px}
+.rec{font-size:24px;font-weight:bold;color:#8e1b1b;text-align:center}
+.small{background:none;border:0;color:#8e1b1b;text-decoration:underline;font-size:16px;margin-top:8px;cursor:pointer;font-family:inherit}
+.err{background:#fde4e1;border:2px solid #d9534f;color:#7a1a14;border-radius:12px;padding:12px;margin-top:14px;display:none;font-size:17px}
+.ok{background:#e3f6e9;border:2px solid #1fa855;border-radius:12px;padding:14px;margin-top:6px}
+.link{word-break:break-all;font-size:17px;background:#fff;border-radius:8px;padding:10px;margin-top:8px;border:1px solid #cfe8d6}
+.preview{font-size:15px;color:#7a6a55;margin-top:5px;white-space:pre-wrap}
+.steps{background:#fff;border-radius:12px;padding:14px;border:2px solid #eadcc1;font-size:17px}
+.steps li{margin:6px 0 6px 20px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header><h1>🎴 Card Maker</h1><button id="signOutBtn" style="display:none">Sign out</button></header>
+<main>
+
+<!-- ===== Loading ===== -->
+<section class="screen on" id="sLoading"><p style="text-align:center;margin-top:40px">Loading… <span class="te">దయచేసి వేచి ఉండండి</span></p></section>
+
+<!-- ===== Sign in: step 1 ===== -->
+<section class="screen" id="sEmail">
+  <h2>Sign in (only the first time)</h2>
+  <p class="hint" style="font-size:16px">మొదటిసారి మాత్రమే సైన్ ఇన్ చేయాలి</p>
+  <label class="lbl" for="email">Your email <span class="te">మీ ఇమెయిల్</span></label>
+  <input type="email" id="email" autocomplete="email" inputmode="email">
+  <button class="big red" id="sendBtn">Send me the sign-in email<span class="te">ఇమెయిల్ పంపండి</span></button>
+  <div class="err" id="errEmail"></div>
+</section>
+
+<!-- ===== Sign in: step 2 ===== -->
+<section class="screen" id="sCheck">
+  <h2>📧 Check your email</h2>
+  <div class="steps" style="margin-top:10px"><ol>
+    <li>Open <b>Gmail</b>. Find the email <b>“Your sign-in link”</b> (check Spam too).</li>
+    <li>Tap the <b>Sign in</b> link in it. If this Card Maker opens and shows the card form, you are done ✅</li>
+    <li>If it opens somewhere else: go back to Gmail, <b>press and hold</b> the link, tap <b>Copy link</b>, come back here and paste it below.</li>
+  </ol></div>
+  <label class="lbl" for="pasted">Paste the link here <span class="te">లింక్ ఇక్కడ పేస్ట్ చేయండి</span></label>
+  <textarea id="pasted" style="min-height:90px" placeholder="Press and hold here → Paste"></textarea>
+  <button class="big red" id="pasteBtn">Sign in<span class="te">సైన్ ఇన్</span></button>
+  <button class="big plain" id="resendBtn">Send the email again</button>
+  <div class="err" id="errCheck"></div>
+</section>
+
+<!-- ===== Make a card ===== -->
+<section class="screen" id="sMake">
+  <label class="lbl">1. Design <span class="te">డిజైన్ ఎంచుకోండి</span></label>
+  <div class="designs" id="designs"></div>
+
+  <label class="lbl" for="to">2. To <span class="te">ఎవరికి</span></label>
+  <input type="text" id="to" placeholder="Example: Ravi">
+  <div class="preview" id="toPrev"></div>
+
+  <label class="lbl" for="msg">3. Message <span class="te">సందేశం (తెలుగు కూడా రాయవచ్చు)</span></label>
+  <textarea id="msg"></textarea>
+  <button class="small" id="sampleBtn" type="button">Use the sample message</button>
+
+  <label class="lbl" for="from">4. From <span class="te">ఎవరి నుండి</span></label>
+  <input type="text" id="from" placeholder="Example: Lakshmi &amp; family">
+  <div class="preview" id="fromPrev"></div>
+
+  <label class="lbl">5. Voice message (optional) <span class="te">వాయిస్ మెసేజ్ (కావాలంటే)</span></label>
+  <div class="vrow">
+    <button class="big plain" id="recBtn" type="button">🎤 Record now<span class="te">ఇప్పుడు రికార్డ్</span></button>
+    <button class="big plain" id="fileBtn" type="button">📁 Choose voice note file<span class="te">వాయిస్ నోట్ ఎంచుకోండి</span></button>
+  </div>
+  <input type="file" id="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.aac,.wav,.amr,.webm" style="display:none">
+  <div class="voicebox" id="recBox">
+    <div class="rec" id="recTime">● 0:00 / 1:00</div>
+    <button class="big red" id="stopBtn" type="button">■ Stop recording<span class="te">ఆపండి</span></button>
+  </div>
+  <div class="voicebox" id="voiceBox">
+    <div>✅ Voice added: <b id="voiceName"></b></div>
+    <audio id="voicePrev" controls></audio>
+    <button class="small" id="removeVoice" type="button">Remove voice</button>
+  </div>
+
+  <button class="big gold" id="createBtn" style="margin-top:26px;font-size:23px">✨ Create card<span class="te">కార్డు తయారు చేయండి</span></button>
+  <div class="err" id="errMake"></div>
+</section>
+
+<!-- ===== Done ===== -->
+<section class="screen" id="sDone">
+  <div class="ok">
+    <h2>✅ Card is ready! <span class="te">కార్డు సిద్ధం</span></h2>
+    <div class="link" id="cardLink"></div>
+  </div>
+  <button class="big green" id="waBtn">🟢 Send on WhatsApp<span class="te">వాట్సాప్‌లో పంపండి</span></button>
+  <button class="big plain" id="copyBtn">📋 Copy link<span class="te">లింక్ కాపీ చేయండి</span></button>
+  <button class="big plain" id="openBtn">👁 See the card<span class="te">కార్డు చూడండి</span></button>
+  <button class="big red" id="againBtn">➕ Make another card<span class="te">ఇంకో కార్డు</span></button>
+</section>
+
+</main>
+
+<script src="designs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+const CFG=window.CARDS_CONFIG;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('signOutBtn').style.display=(id==='sMake'||id==='sDone')?'block':'none';scrollTo(0,0)}
+function err(box,t){const e=$(box);e.innerHTML=t;e.style.display=t?'block':'none';if(t)e.scrollIntoView({behavior:'smooth',block:'center'})}
+function busy(btn,on,text){if(on){btn.dataset.html=btn.innerHTML;btn.innerHTML='<span class="spin"></span>'+text;btn.disabled=true}else{btn.innerHTML=btn.dataset.html||btn.innerHTML;btn.disabled=false}}
+const isOnline=()=>navigator.onLine!==false;
+const netMsg='No internet. Please switch on mobile data or Wi-Fi and try again.';
+
+if(!window.supabase){document.addEventListener('DOMContentLoaded',()=>{});$('sLoading').innerHTML='<p class="err" style="display:block">The page could not load fully. Please check your internet and open the page again.</p>'}
+const sb=window.supabase&&supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'cardmaker-auth'}});
+
+/* ---------------- sign in ---------------- */
+const redirectTo=CFG.siteUrl+'maker.html';
+function friendlyAuth(e){const m=(e&&e.message||'')+'';
+  if(/rate|too many|seconds/i.test(m))return 'Too many emails were sent. Please wait a few minutes (up to an hour) and try again. If you already have an email, use its link.';
+  if(/signups not allowed|not allowed|not found|invalid login/i.test(m))return 'This email is not allowed to make cards. Please use '+CFG.ownerEmail+'.';
+  if(/expired|invalid/i.test(m))return 'That link has expired or was already used. Tap “Send the email again” and use the newest email.';
+  if(!isOnline()||/fetch|network/i.test(m))return netMsg;
+  return 'Something went wrong: '+m;}
+$('email').value=localStorage.getItem('cardmaker-email')||CFG.ownerEmail;
+async function sendEmail(btn,box){
+  const email=$('email').value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email)){err(box,'Please type your email address correctly.');return}
+  localStorage.setItem('cardmaker-email',email);err(box,'');busy(btn,true,'Sending…');
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
+  busy(btn,false);
+  if(error){err(box,friendlyAuth(error));return false}
+  return true;
+}
+$('sendBtn').onclick=async()=>{if(await sendEmail($('sendBtn'),'errEmail'))show('sCheck')};
+$('resendBtn').onclick=async()=>{if(await sendEmail($('resendBtn'),'errCheck'))err('errCheck','✅ New email sent. Use the newest one.')};
+$('pasteBtn').onclick=async()=>{
+  const t=$('pasted').value.trim();err('errCheck','');
+  if(!t){err('errCheck','Please paste the link from the email first.');return}
+  busy($('pasteBtn'),true,'Signing in…');
+  let error=null;
+  try{
+    const m=t.match(/https?:\/\/\S+/);const u=new URL(m?m[0]:t);
+    const hash=new URLSearchParams(u.hash.replace(/^#/,''));
+    if(hash.get('access_token')&&hash.get('refresh_token')){
+      ({error}=await sb.auth.setSession({access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token')}));
+    }else{
+      const tok=u.searchParams.get('token')||u.searchParams.get('token_hash');
+      if(!tok)throw new Error('notlink');
+      const type=u.searchParams.get('type')||'magiclink';
+      ({error}=await sb.auth.verifyOtp({token_hash:tok,type}));
+      if(error&&type!=='email'){const r=await sb.auth.verifyOtp({token_hash:tok,type:'email'});if(!r.error)error=null}
+    }
+  }catch(e){error=e.message==='notlink'||e instanceof TypeError&&/URL/i.test(e.message)?{message:'notlink'}:e}
+  busy($('pasteBtn'),false);
+  if(error){err('errCheck',error.message==='notlink'?'That does not look like the sign-in link. Copy the “Sign in” link from the email and paste it again.':friendlyAuth(error));return}
+  afterLogin();
+};
+$('signOutBtn').onclick=async()=>{if(!confirm('Sign out of the Card Maker?'))return;await sb.auth.signOut();show('sEmail')};
+
+async function afterLogin(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){show('sEmail');return}
+  if(location.hash)history.replaceState(null,'',location.pathname);
+  if((session.user.email||'').toLowerCase()!==CFG.ownerEmail){err('errEmail','This email is not allowed to make cards. Please sign in with '+CFG.ownerEmail+'.');await sb.auth.signOut();show('sEmail');return}
+  show('sMake');
+}
+
+/* ---------------- designs ---------------- */
+let design=DESIGNS[0];
+function drawDesigns(){$('designs').innerHTML='';DESIGNS.forEach(d=>{const b=document.createElement('button');b.type='button';b.className='design'+(d.id===design.id?' sel':'');b.innerHTML='<span class="em">'+d.emoji+'</span>'+d.name;b.onclick=()=>{design=d;drawDesigns();prev()};$('designs').appendChild(b)})}
+drawDesigns();
+function prev(){const t=formatTo($('to').value,design),f=formatFrom($('from').value,design);
+  $('toPrev').textContent=t?'Card will show: '+t:'';$('fromPrev').textContent=f?'Card will show: '+f.replace('\n',' '):''}
+$('to').oninput=$('from').oninput=prev;
+$('sampleBtn').onclick=()=>{if($('msg').value.trim()&&!confirm('Replace your message with the sample message?'))return;$('msg').value=design.sampleMessage};
+
+/* ---------------- voice ---------------- */
+let voice=null; // {blob, ext, type, name}
+const EXT={opus:'audio/ogg',ogg:'audio/ogg',oga:'audio/ogg',m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',mp3:'audio/mpeg',wav:'audio/wav',webm:'audio/webm',amr:'audio/amr','3gp':'audio/3gpp'};
+const TYPEEXT={'audio/ogg':'ogg','audio/opus':'opus','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/m4a':'m4a','audio/aac':'aac','audio/mpeg':'mp3','audio/mp3':'mp3','audio/wav':'wav','audio/x-wav':'wav','audio/wave':'wav','audio/webm':'webm','video/webm':'webm','video/mp4':'m4a','audio/amr':'amr','audio/3gpp':'3gp','application/ogg':'ogg'};
+function setVoice(blob,type,ext,name){
+  if(blob.size>CFG.maxVoiceBytes){err('errMake','This voice file is too big ('+(blob.size/1048576).toFixed(1)+' MB). Please use a voice message shorter than about 1 minute.');return}
+  if(blob.size<200){err('errMake','This voice file is empty. Please record or choose it again.');return}
+  err('errMake','');voice={blob,type,ext,name};
+  $('voiceName').textContent=name;const a=$('voicePrev');if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(blob);
+  $('voiceBox').classList.add('on')}
+function clearVoice(){voice=null;$('voiceBox').classList.remove('on');const a=$('voicePrev');a.pause();a.removeAttribute('src')}
+$('removeVoice').onclick=clearVoice;
+$('fileBtn').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase();
+  let type=(f.type||'').split(';')[0].toLowerCase();
+  if(EXT[ext])type=EXT[ext];else if(!TYPEEXT[type]){if(type.startsWith('audio/')){}else{err('errMake','This file is not a voice/audio file. Please choose the voice note (it usually ends with .opus, .ogg, .m4a or .mp3).');return}}
+  f.arrayBuffer().then(buf=>setVoice(new Blob([buf],{type}),type,EXT[ext]?ext:(TYPEEXT[type]||'ogg'),f.name))
+   .catch(()=>err('errMake','Could not read this file. Please choose it again, or save the voice note to the phone first.'))};
+let mr=null,chunks=[],timer=null,sec=0,stream=null;
+function pickMime(){const list=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+  for(const m of list){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''}
+$('recBtn').onclick=async()=>{
+  err('errMake','');
+  if(!navigator.mediaDevices||!window.MediaRecorder){err('errMake','This phone/browser cannot record here. Please record a WhatsApp voice note instead and use “Choose voice note file”.');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){err('errMake','The microphone is blocked. Tap the lock 🔒 next to the web address, allow <b>Microphone</b>, and try again.');return}
+  const mime=pickMime();chunks=[];
+  try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:{audioBitsPerSecond:64000})}catch(e){mr=new MediaRecorder(stream)}
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{clearInterval(timer);stream.getTracks().forEach(t=>t.stop());$('recBox').classList.remove('on');$('recBtn').disabled=$('fileBtn').disabled=false;
+    const type=((mr.mimeType||mime||'audio/webm').split(';')[0])||'audio/webm';
+    const blob=new Blob(chunks,{type});setVoice(blob,type,TYPEEXT[type]||'webm','Recorded voice ('+sec+' seconds)')};
+  mr.start(1000);sec=0;$('recTime').textContent='● 0:00 / 1:00';$('recBox').classList.add('on');$('voiceBox').classList.remove('on');
+  $('recBtn').disabled=$('fileBtn').disabled=true;
+  timer=setInterval(()=>{sec++;$('recTime').textContent='● 0:'+String(sec).padStart(2,'0')+' / 1:00';if(sec>=CFG.maxRecordSeconds)mr.stop()},1000);
+};
+$('stopBtn').onclick=()=>{if(mr&&mr.state==='recording')mr.stop()};
+
+/* ---------------- create ---------------- */
+let lastLink='',lastShare='';
+function randName(){const a=new Uint8Array(9);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}
+$('createBtn').onclick=async()=>{
+  err('errMake','');
+  const to=$('to').value.trim(),msg=$('msg').value.trim(),from=$('from').value.trim();
+  if(!to){err('errMake','Please write who the card is for (step 2, “To”).');$('to').focus();return}
+  if(!msg){err('errMake','Please write the message (step 3), or tap “Use the sample message”.');$('msg').focus();return}
+  if(!from){err('errMake','Please write who the card is from (step 4, “From”).');$('from').focus();return}
+  if(mr&&mr.state==='recording'){err('errMake','Please stop the recording first.');return}
+  if(!isOnline()){err('errMake',netMsg);return}
+  const btn=$('createBtn');busy(btn,true,'Creating card…');
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){busy(btn,false);err('errMake','You are signed out. Please sign in again.');show('sEmail');return}
+    let voice_path=null;
+    if(voice){
+      btn.innerHTML='<span class="spin"></span>Uploading voice…';
+      const path=new Date().toISOString().slice(0,10)+'/'+randName()+'.'+voice.ext;
+      const {error}=await sb.storage.from(CFG.voiceBucket).upload(path,voice.blob,{contentType:voice.type,upsert:false,cacheControl:'31536000'});
+      if(error)throw Object.assign(new Error(error.message),{where:'voice'});
+      voice_path=path;
+    }
+    btn.innerHTML='<span class="spin"></span>Saving card…';
+    const {data,error}=await sb.from('cards').insert({design:design.id,to_name:to,message:msg,from_name:from,voice_path}).select('id').single();
+    if(error)throw error;
+    lastLink=CFG.siteUrl+'?c='+data.id;
+    lastShare=design.shareText(to,from,lastLink);
+    $('cardLink').textContent=lastLink;busy(btn,false);show('sDone');
+  }catch(e){
+    busy(btn,false);console.error(e);const m=(e&&e.message||'')+'';
+    let t;
+    if(!isOnline()||/fetch|network|load failed/i.test(m))t=netMsg;
+    else if(/mime|type/i.test(m)&&e.where==='voice')t='This voice file type is not accepted. Please choose a WhatsApp voice note (.opus / .ogg) or an .mp3 / .m4a file.';
+    else if(/size|large|exceed/i.test(m))t='The voice file is too big. Please use a shorter voice message (under 1 minute).';
+    else if(/jwt|expired|row-level|security|permission|unauthor/i.test(m))t='Your sign-in has expired. Please tap “Sign out” and sign in again.';
+    else t='Sorry, the card could not be created. Please try again. ('+m+')';
+    err('errMake',t);
+  }
+};
+$('waBtn').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(lastShare)};
+$('copyBtn').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(lastLink);ok=true}catch(e){
+  const ta=document.createElement('textarea');ta.value=lastLink;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
+  $('copyBtn').innerHTML=ok?'✅ Link copied':'Press and hold the link above to copy it';setTimeout(()=>$('copyBtn').innerHTML='📋 Copy link<span class="te">లింక్ కాపీ చేయండి</span>',2500)};
+$('openBtn').onclick=()=>window.open(lastLink,'_blank');
+$('againBtn').onclick=()=>{$('to').value='';$('msg').value='';$('from').value='';clearVoice();prev();err('errMake','');show('sMake')};
+
+/* ---------------- start ---------------- */
+if(sb){
+  const hashErr=new URLSearchParams(location.hash.replace(/^#/,'')).get('error_description');
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&$('sMake').classList.contains('on')===false&&$('sDone').classList.contains('on')===false)setTimeout(afterLogin,0)});
+  sb.auth.getSession().then(({data:{session}})=>{
+    if(session)afterLogin();
+    else{show('sEmail');if(hashErr){err('errEmail',/expired|invalid/i.test(hashErr)?'That sign-in link has expired or was already used. Please send a new email.':hashErr);history.replaceState(null,'',location.pathname)}}
+  });
+}
+</script>
+</body>
+</html>
