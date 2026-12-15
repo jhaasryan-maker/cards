@@ -34,6 +34,7 @@ body.open.hasvoice:not(.ownvoice) .bar button.voice{display:inline-block}
 .note a{color:#fff}
 .status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;z-index:30;font-family:Arial,sans-serif;font-size:18px;padding:30px;line-height:1.5;color:#f6dc8a}
 body.ready .status{display:none}
+body.nomusic #musicBtn{display:none}
 body:not(.ready) #stage,body:not(.ready) .bar{visibility:hidden}
 </style>
 </head>
@@ -118,7 +119,7 @@ const statusEl=$('status');function fail(t){statusEl.innerHTML=t}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function getCard(){
   const pv=Q.get('preview');
-  if(pv){const d=findDesign(pv);return {id:'preview',design:d.id,to_name:Q.get('to')||'Friend',message:Q.get('msg')||d.sampleMessage,from_name:Q.get('from')||'Your name',voiceUrl:Q.get('voice')||null}}
+  if(pv){const d=findDesign(pv);return {id:'preview',music:Q.get('music')!=='0',design:d.id,to_name:Q.get('to')||'Friend',message:Q.get('msg')||d.sampleMessage,from_name:Q.get('from')||'Your name',voiceUrl:Q.get('voice')||null}}
   const code=(Q.get('c')||'demo').trim();
   const r=await fetch(CFG.supabaseUrl+'/rest/v1/cards?select=*&id=eq.'+encodeURIComponent(code),{headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,Accept:'application/json'}});
   if(!r.ok)throw new Error('HTTP '+r.status);
@@ -142,7 +143,8 @@ async function load(){
   const stage=$('stage');stage.innerHTML=def.html||'';
   const T={to:formatTo(card.to_name,design),msg:card.message||'',from:formatFrom(card.from_name,design),toName:(card.to_name||'').trim(),fromName:(card.from_name||'').trim()};
   stage.querySelectorAll('[data-f]').forEach(el=>{el.textContent=T[el.dataset.f]||''});
-  song=def.song||null;
+  song=(card.music===false)?null:(def.song||null); // per-card music flag (₹25 cards can be made without music)
+  if(card.music===false)document.body.classList.add('nomusic');
   if(card.voiceUrl)setupVoice(card.voiceUrl);
   let opened=false;
   const api={card,design,text:T,stage,fx,canvas2d,fit,sound,noise,ensureAC,startMusic,toggleVoice,

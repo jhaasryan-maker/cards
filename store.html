@@ -57,7 +57,7 @@ h2 .te{font-size:15px;color:#7a6a88;font-weight:600;margin-left:6px}
 .name .te{display:block;font-weight:600;font-size:13.5px;color:#8a5a2b;margin-top:2px}
 .tags{display:flex;gap:4px;flex-wrap:wrap}
 .tags span{font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:10px;padding:2px 7px;background:#f1eaf8;color:#5b2a86}
-.tags span[data-c=Festival]{background:#fff0dc;color:#b45309}.tags span[data-c=Birthday]{background:#ffe4f1;color:#be185d}.tags span[data-c=Love]{background:#ffe4e6;color:#be123c}.tags span[data-c=Thanks]{background:#e3f7ee;color:#047857}.tags span[data-c=Devotional]{background:#fdecc8;color:#92400e}
+.tags span[data-c=Christmas]{background:#fde2e2;color:#a3121f}.tags span[data-c=Festival]{background:#fff0dc;color:#b45309}.tags span[data-c=Birthday]{background:#ffe4f1;color:#be185d}.tags span[data-c=Love]{background:#ffe4e6;color:#be123c}.tags span[data-c=Thanks]{background:#e3f7ee;color:#047857}.tags span[data-c=Devotional]{background:#fdecc8;color:#92400e}
 .price{font-size:13px;color:#3a2a4a;line-height:1.5}
 .price b{font-size:15px}
 .price small{color:#7a6a88}
@@ -109,7 +109,7 @@ const WA='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2
 const waLink=t=>'https://wa.me/'+CFG.whatsappNumber+'?text='+encodeURIComponent(t);
 window.orderText=d=>'Hi, I want the '+d.name+' card.\nTo: ...\nMessage: ...\nFrom: ...';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.getElementById('priceLine').innerHTML='Text card <b>₹'+CFG.priceBasic+'</b> · With your voice message <b>₹'+CFG.priceVoice+'</b> <span class="te">(వాయిస్‌తో ₹'+CFG.priceVoice+')</span>';
+document.getElementById('priceLine').innerHTML='<b>₹'+CFG.priceBasic+'</b> card <span class="te">(₹'+CFG.priceBasic+' కార్డు)</span> · <b>₹'+CFG.priceVoice+'</b> with music &amp; voice <span class="te">(₹'+CFG.priceVoice+' సంగీతం &amp; వాయిస్‌తో)</span>';
 document.getElementById('floatWa').href=waLink('Hi, I want a digital greeting card.');
 const catTe={};CATEGORIES.forEach(c=>catTe[c.id]=c.te);
 const grid=document.getElementById('grid');
@@ -118,7 +118,7 @@ grid.innerHTML=DESIGNS.map(d=>{const demo=CFG.siteUrl+'?c=demo-'+d.id;
   '<a class="pic" href="'+demo+'" target="_blank" rel="noopener" aria-label="See sample '+esc(d.name)+'"><img src="previews/'+d.id+'.webp" alt="'+esc(d.name)+' card design" loading="lazy" width="600" height="800"><span class="play">▶</span></a>'+
   '<div class="info"><div class="name">'+d.emoji+' '+esc(d.name)+'<span class="te">'+esc(d.nameTe)+'</span></div>'+
   '<div class="tags">'+d.tags.map(t=>'<span data-c="'+t+'">'+t+' · <span class="te" style="all:unset">'+catTe[t]+'</span></span>').join('')+'</div>'+
-  '<div class="price"><b>₹'+CFG.priceBasic+'</b> <small>text card</small><br><b>₹'+CFG.priceVoice+'</b> <small>with voice message</small></div>'+
+  '<div class="price"><b>₹'+CFG.priceBasic+'</b> <small>card · కార్డు</small><br><b>₹'+CFG.priceVoice+'</b> <small>with music &amp; voice · సంగీతం &amp; వాయిస్‌తో</small></div>'+
   '<div class="btns"><a class="btn sample" href="'+demo+'" target="_blank" rel="noopener"><span>▶ See sample<span class="te">నమూనా చూడండి</span></span></a>'+
   '<a class="btn wa" href="'+waLink(orderText(d))+'" target="_blank" rel="noopener">'+WA+'<span>Order on WhatsApp<span class="te">వాట్సాప్‌లో ఆర్డర్</span></span></a></div></div></article>'}).join('');
 const chips=document.getElementById('chips');

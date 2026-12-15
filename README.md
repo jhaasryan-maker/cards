@@ -13,16 +13,20 @@ Live site: https://jhaasryan-maker.github.io/cards/
 | `previews/` | `<id>.png` (600×800 real screenshot), `<id>.webp` (store tile), `<id>-s.webp` (maker thumbnail). |
 | `og/<id>.jpg`, `og-card.jpg`, `og-store.jpg` | WhatsApp/Facebook link-preview pictures (1200×630). |
 
-Designs: christmas, newyear, sankranti, birthday, scratch, anniversary, thankyou, devotional.
+Designs (20): christmas + 12 traditional Christmas cards (holynativity, madonna, holyfamily, wisemen, gloria, mothermary, holynight, bethlehem, church, wreath, santa, xmasnewyear), newyear, sankranti, birthday, scratch, anniversary, thankyou, devotional.
+
+The 12 traditional Christmas cards are GENERATED: edit `test/xmas/gen.py` (texts, colours, verses), `test/xmas/art.py` (drawn pictures), `test/xmas/songs.py` (carols) in the Hark workspace and run `python3 gen.py`. Paintings live in `img/`; credits in `CREDITS.md`.
+
+Per-card music flag: `public.cards.music` (boolean, default true). The Card Maker has a “Music” tick box (step 6); untick it for a ₹25 card without music. The viewer then plays no music and hides the music button. `?preview=ID&music=0` shows that too.
 Demo cards: `?c=demo-<id>` (plus the original `?c=demo`, Christmas).
 
-All music is synthesized in the browser with Web Audio (no recordings): Jingle Bells, Auld Lang Syne, Happy Birthday, Pachelbel's Canon (all public domain) and original melodies.
+All music is synthesized in the browser with Web Audio (no recordings): Jingle Bells, Auld Lang Syne, Happy Birthday, Pachelbel's Canon, and the Christmas carols listed in CREDITS.md (all public domain), plus original melodies.
 
 ## Change prices or the WhatsApp number
 Edit `whatsappNumber`, `priceBasic`, `priceVoice` at the top of `designs.js`. The store updates automatically.
 
 ## Add a new design
-1. **designs.js** – add an entry to `DESIGNS`: `id` (lowercase, no spaces), `name`, `nameTe`, `emoji`, `tags` (any of Festival / Birthday / Love / Thanks / Devotional), `blurb`, `sampleMessage`, `greetWord`, `signWord`, `shareText`.
+1. **designs.js** – add an entry to `DESIGNS`: `id` (lowercase, no spaces), `name`, `nameTe`, `emoji`, `tags` (any of Christmas / Festival / Birthday / Love / Thanks / Devotional; the store shows designs in the order of `DESIGNS`), `blurb`, `sampleMessage`, `greetWord`, `signWord`, `shareText`.
 2. **d/ID.js** – copy a similar design file (e.g. `d/thankyou.js` for a simple tap-to-open card) and call `registerDesign('ID', {theme, fonts, css, html, song, init(api)})`:
    - `html` must contain elements with `data-f="to"`, `data-f="msg"`, `data-f="from"` (optional `data-f="toName"`); the viewer fills them.
    - `init(api)`: call `api.open()` when the receiver opens the card (starts music, shows the voice button). Use `api.canvas2d()` for background animation, `api.fit(box, msgEl, startSize)` to auto-shrink long messages, `api.sound()` / `api.noise()` for effects, `api.toggleVoice()` for a custom voice button. Return `{reveal}` (used by `?open=1`).
