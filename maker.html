@@ -50,11 +50,26 @@ textarea{min-height:170px;resize:vertical;line-height:1.5}
 .steps li{margin:6px 0 6px 20px}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.tabs{display:none;gap:8px;margin-bottom:6px}.tabs.on{display:flex}
+.tabs button{flex:1;border:2px solid #d8c29a;background:#fff;color:#2a1608;border-radius:12px;padding:12px 6px;font-size:17px;font-weight:bold;font-family:inherit;cursor:pointer}
+.tabs button.on{background:#8e1b1b;border-color:#8e1b1b;color:#fff}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:#f6dc8a;color:#5c0d12;font-size:14px;margin-left:4px}
+.order{background:#fff;border:2px solid #eadcc1;border-radius:14px;padding:12px;margin-top:12px;font-size:16px}
+.order.done.rej{opacity:.75}
+.order .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.order .amt{font-size:22px;font-weight:bold;color:#8e1b1b}
+.order .meta{font-size:14px;color:#7a6a55}
+.order .utr{font-family:monospace;font-size:18px;font-weight:bold;letter-spacing:.04em}
+.order .msgbox{white-space:pre-wrap;background:#fff8ec;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:15px;max-height:180px;overflow:auto}
+.order audio{width:100%;margin-top:8px}
+.order .row{display:flex;gap:8px}.order .row .big{margin-top:10px;font-size:18px;padding:14px 6px}
+.st{display:inline-block;border-radius:10px;padding:2px 8px;font-size:13px;font-weight:bold}.st.pending{background:#fff0c2}.st.approved{background:#d9f5e3;color:#0c6b35}.st.rejected{background:#fde4e1;color:#7a1a14}
 </style>
 </head>
 <body>
 <header><h1>🎴 Card Maker</h1><button id="signOutBtn" style="display:none">Sign out</button></header>
 <main>
+<nav class="tabs" id="tabs"><button type="button" id="tabMake" class="on">🎴 Make card</button><button type="button" id="tabOrders">🧾 Orders<span class="badge" id="ordBadge" style="display:none"></span></button></nav>
 
 <!-- ===== Loading ===== -->
 <section class="screen on" id="sLoading"><p style="text-align:center;margin-top:40px">Loading… <span class="te">దయచేసి వేచి ఉండండి</span></p></section>
@@ -136,6 +151,18 @@ textarea{min-height:170px;resize:vertical;line-height:1.5}
   <button class="big red" id="againBtn">➕ Make another card<span class="te">ఇంకో కార్డు</span></button>
 </section>
 
+
+<!-- ===== Orders (from the store) ===== -->
+<section class="screen" id="sOrders">
+  <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <h2 style="font-size:21px">Customer orders <span class="te">ఆర్డర్లు</span></h2>
+    <label style="font-size:15px"><input type="checkbox" id="showDone"> Show approved / rejected</label>
+  </div>
+  <p class="hint">Check the UPI app: is there a payment with this <b>UTR</b> and amount? Then tap Approve. <span class="te">UPI యాప్‌లో UTR, మొత్తం చూసి Approve నొక్కండి.</span></p>
+  <button class="big plain" id="reloadOrders" style="font-size:17px;padding:12px">🔄 Refresh</button>
+  <div id="ordList"></div>
+  <div class="err" id="errOrders"></div>
+</section>
 </main>
 
 <script src="designs.js"></script>
@@ -144,7 +171,8 @@ textarea{min-height:170px;resize:vertical;line-height:1.5}
 const CFG=window.CARDS_CONFIG;
 document.querySelectorAll('.pv').forEach(e=>e.textContent=CFG.priceVoice);document.querySelectorAll('.pb').forEach(e=>e.textContent=CFG.priceBasic);
 const $=id=>document.getElementById(id);
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('signOutBtn').style.display=(id==='sMake'||id==='sDone')?'block':'none';scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const inApp=id==='sMake'||id==='sDone'||id==='sOrders';$('signOutBtn').style.display=inApp?'block':'none';
+  $('tabs').classList.toggle('on',inApp);$('tabMake').classList.toggle('on',id!=='sOrders');$('tabOrders').classList.toggle('on',id==='sOrders');scrollTo(0,0)}
 function err(box,t){const e=$(box);e.innerHTML=t;e.style.display=t?'block':'none';if(t)e.scrollIntoView({behavior:'smooth',block:'center'})}
 function busy(btn,on,text){if(on){btn.dataset.html=btn.innerHTML;btn.innerHTML='<span class="spin"></span>'+text;btn.disabled=true}else{btn.innerHTML=btn.dataset.html||btn.innerHTML;btn.disabled=false}}
 const isOnline=()=>navigator.onLine!==false;
@@ -202,7 +230,7 @@ async function afterLogin(){
   if(!session){show('sEmail');return}
   if(location.hash)history.replaceState(null,'',location.pathname);
   if((session.user.email||'').toLowerCase()!==CFG.ownerEmail){err('errEmail','This email is not allowed to make cards. Please sign in with '+CFG.ownerEmail+'.');await sb.auth.signOut();show('sEmail');return}
-  show('sMake');
+  show(new URLSearchParams(location.search).get('tab')==='orders'?'sOrders':'sMake');loadOrders();
 }
 
 /* ---------------- designs ---------------- */
@@ -285,7 +313,7 @@ $('createBtn').onclick=async()=>{
     if(error)throw error;
     lastLink=CFG.siteUrl+design.id+'/?c='+data.id; // design folder = right WhatsApp preview picture
     lastShare=design.shareText(to,from,lastLink);
-    $('cardLink').textContent=lastLink;busy(btn,false);show('sDone');
+    $('cardLink').textContent=lastLink;busy(btn,false);$('sDone').dataset.last='1';show('sDone');
   }catch(e){
     busy(btn,false);console.error(e);const m=(e&&e.message||'')+'';
     let t;
@@ -302,12 +330,73 @@ $('copyBtn').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeT
   const ta=document.createElement('textarea');ta.value=lastLink;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
   $('copyBtn').innerHTML=ok?'✅ Link copied':'Press and hold the link above to copy it';setTimeout(()=>$('copyBtn').innerHTML='📋 Copy link<span class="te">లింక్ కాపీ చేయండి</span>',2500)};
 $('openBtn').onclick=()=>window.open(lastLink,'_blank');
-$('againBtn').onclick=()=>{$('to').value='';$('msg').value='';$('from').value='';clearVoice();prev();err('errMake','');show('sMake')};
+$('againBtn').onclick=()=>{$('sDone').dataset.last='';$('to').value='';$('msg').value='';$('from').value='';clearVoice();prev();err('errMake','');show('sMake')};
+
+
+/* ---------------- orders from the store (order.html) ---------------- */
+const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let orders=[],ordTimer=null;const approvedLinks={};
+$('tabMake').onclick=()=>{show($('sDone').dataset.last==='1'?'sDone':'sMake')};
+$('tabOrders').onclick=()=>{show('sOrders');loadOrders()};
+$('reloadOrders').onclick=()=>loadOrders(true);
+$('showDone').onchange=()=>loadOrders(true);
+async function loadOrders(spin){
+  if(!sb)return;err('errOrders','');
+  if(spin)busy($('reloadOrders'),true,'Loading…');
+  let q=sb.from('orders').select('*');
+  q=$('showDone').checked?q.order('created_at',{ascending:false}).limit(40):q.eq('status','pending').order('created_at',{ascending:true});
+  const {data,error}=await q;
+  if(spin)busy($('reloadOrders'),false);
+  if(error){err('errOrders',/fetch|network/i.test(error.message)?netMsg:'Could not load orders: '+escH(error.message));return}
+  orders=data||[];
+  const pend=orders.filter(o=>o.status==='pending').length;
+  if(!$('showDone').checked){$('ordBadge').textContent=pend;$('ordBadge').style.display=pend?'inline-block':'none'}
+  drawOrders();
+  clearTimeout(ordTimer);ordTimer=setTimeout(()=>{if($('sOrders').classList.contains('on'))loadOrders()},30000);
+}
+function cardLinkFor(o){const d=findDesign(o.design);const link=CFG.siteUrl+d.id+'/?c='+o.card_id;return {link,share:d.shareText(o.recipient_name,o.sender_name,link)}}
+function drawOrders(){
+  const box=$('ordList');
+  if(!orders.length){box.innerHTML='<p style="text-align:center;margin-top:20px;color:#7a6a55">No '+($('showDone').checked?'':'pending ')+'orders right now. <span class="te">ఆర్డర్లు లేవు</span></p>';return}
+  box.innerHTML=orders.map(o=>{const d=findDesign(o.design);const t=new Date(o.created_at);
+    const when=t.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+    const wa=o.customer_whatsapp.replace(/^91/,'+91 ');
+    let actions='';
+    if(o.status==='pending')actions='<div class="row"><button class="big green" data-act="approve" data-id="'+o.id+'">✅ Approve</button><button class="big plain" data-act="reject" data-id="'+o.id+'">✖ Reject</button></div>';
+    else if(o.status==='approved'&&o.card_id){const L=cardLinkFor(o);
+      actions='<div class="link">'+escH(L.link)+'</div><a class="big green" data-act="send" href="https://wa.me/'+o.customer_whatsapp+'?text='+encodeURIComponent(L.share)+'" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">🟢 Send link on WhatsApp<span class="te">కస్టమర్‌కు వాట్సాప్‌లో పంపండి</span></a><a class="small" href="'+escH(L.link)+'" target="_blank" rel="noopener">👁 See the card</a>'}
+    return '<div class="order'+(o.status!=='pending'?' done':'')+(o.status==='rejected'?' rej':'')+'" id="ord-'+o.id+'"><div class="top"><span class="amt">₹'+o.amount+(o.amount===CFG.priceVoice?' 🎵':'')+'</span><span class="st '+o.status+'">'+o.status+'</span><span class="meta">'+escH(when)+' · '+escH(o.id)+'</span></div>'+
+      '<div>UTR: <span class="utr">'+escH(o.utr)+'</span></div>'+
+      '<div>'+d.emoji+' <b>'+escH(d.name)+'</b></div>'+
+      '<div>From <b>'+escH(o.sender_name)+'</b> → To <b>'+escH(o.recipient_name)+'</b></div>'+
+      '<div class="meta">WhatsApp: <a href="https://wa.me/'+o.customer_whatsapp+'" target="_blank" rel="noopener">'+escH(wa)+'</a></div>'+
+      '<div class="msgbox">'+escH(o.message)+'</div>'+
+      (o.voice_path?'<audio controls preload="none" src="'+CFG.supabaseUrl+'/storage/v1/object/public/'+CFG.voiceBucket+'/'+o.voice_path+'"></audio>':(o.amount===CFG.priceVoice?'<div class="meta">No voice note (music only)</div>':''))+
+      actions+'</div>'}).join('');
+}
+$('ordList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const id=b.dataset.id,o=orders.find(x=>x.id===id);if(!o)return;
+  err('errOrders','');
+  if(b.dataset.act==='reject'){
+    if(!confirm('Reject order '+id+' (UTR '+o.utr+')? The customer will see a message to contact you on WhatsApp.'))return;
+    busy(b,true,'…');const {error}=await sb.rpc('reject_order',{p_id:id});busy(b,false);
+    if(error){err('errOrders','Could not reject: '+escH(error.message));return}
+    o.status='rejected';o.decided_at=new Date().toISOString();
+  }else{
+    busy(b,true,'Creating card…');const {data,error}=await sb.rpc('approve_order',{p_id:id});busy(b,false);
+    if(error){err('errOrders',/NOT_OWNER|jwt|expired/i.test(error.message)?'Your sign-in has expired. Please tap “Sign out” and sign in again.':'Could not approve: '+escH(error.message));return}
+    o.status='approved';o.card_id=data;o.decided_at=new Date().toISOString();
+  }
+  drawOrders();
+  const pend=orders.filter(x=>x.status==='pending').length;$('ordBadge').textContent=pend;$('ordBadge').style.display=pend?'inline-block':'none';
+  const el=$('ord-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+});
 
 /* ---------------- start ---------------- */
 if(sb){
   const hashErr=new URLSearchParams(location.hash.replace(/^#/,'')).get('error_description');
-  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&$('sMake').classList.contains('on')===false&&$('sDone').classList.contains('on')===false)setTimeout(afterLogin,0)});
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&!['sMake','sDone','sOrders'].some(x=>$(x).classList.contains('on')))setTimeout(afterLogin,0)});
   sb.auth.getSession().then(({data:{session}})=>{
     if(session)afterLogin();
     else{show('sEmail');if(hashErr){err('errEmail',/expired|invalid/i.test(hashErr)?'That sign-in link has expired or was already used. Please send a new email.':hashErr);history.replaceState(null,'',location.pathname)}}

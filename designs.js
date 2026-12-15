@@ -12,6 +12,8 @@ window.CARDS_CONFIG = {
   whatsappNumber: '918790397260',   // store "Order on WhatsApp" goes here
   priceBasic: 25,                   // ₹ card (owner confirmed 2026-12-15)
   priceVoice: 45,                   // ₹ with music & voice message (owner confirmed 2026-12-15)
+  upiId: '8008689412@ybl',          // customers pay here (order.html)
+  upiName: 'Leela Greeting Cards',
   assetVersion: '3'                 // bump after changing files in d/ so phones get the new copy
 };
 

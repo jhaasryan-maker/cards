@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Order your card · కార్డు ఆర్డర్</title>
+<meta name="description" content="Order an animated greeting card with your names, message and voice. Pay by UPI, get the card link on WhatsApp.">
+<meta property="og:title" content="Order your digital greeting card">
+<meta property="og:description" content="Your names, your message, your voice 🎙️ Pay by UPI and get the card link.">
+<meta property="og:image" content="https://jhaasryan-maker.github.io/cards/og-store.jpg">
+<meta name="theme-color" content="#1f1235">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu",sans-serif;background:#fbf7f2;color:#24172f;line-height:1.4;font-size:17px;padding-bottom:40px}
+.te{font-family:"Noto Sans Telugu",sans-serif;font-weight:400;color:#7a6a88;font-size:.84em}
+header{background:radial-gradient(circle at 15% 0%,#5b2a86 0%,rgba(91,42,134,0) 55%),radial-gradient(circle at 100% 100%,#a3305c 0%,rgba(163,48,92,0) 55%),#1f1235;color:#fff;padding:14px 16px 16px}
+header a{color:#ffd9a8;text-decoration:none;font-size:14px}
+header h1{font-size:22px;margin-top:6px}header h1 .te{color:#ffd9a8;display:block;font-size:15px;margin-top:2px}
+.stepbar{display:flex;gap:6px;margin-top:12px}.stepbar span{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}.stepbar span.on{background:#ffd76a}
+main{max-width:560px;margin:0 auto;padding:14px}
+.screen{display:none}.screen.on{display:block}
+.box{background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 16px rgba(40,20,60,.07);margin-bottom:14px}
+.dsel{display:flex;gap:12px;align-items:center}
+.dsel img{width:84px;height:112px;object-fit:cover;border-radius:10px;background:#eee;flex:none}
+.dsel .nm{font-weight:800;font-size:18px;line-height:1.2}.dsel .nm .te{display:block;color:#8a5a2b;font-weight:600;font-size:14px}
+.dsel a{font-size:14px;color:#5b2a86;font-weight:700}
+select{width:100%;font-size:16px;padding:10px;border:2px solid #ddd0ec;border-radius:10px;background:#fff;margin-top:8px;font-family:inherit;color:#24172f}
+label.lbl{display:block;font-weight:800;font-size:17px;margin:16px 0 6px}
+input[type=text],input[type=tel],textarea{width:100%;font-size:18px;padding:13px;border:2px solid #ddd0ec;border-radius:12px;background:#fff;font-family:inherit;color:#24172f}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#5b2a86}
+textarea{min-height:170px;resize:vertical;line-height:1.5}
+.hint{font-size:13.5px;color:#7a6a88;margin-top:5px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{position:relative;border:2.5px solid #ddd0ec;border-radius:14px;padding:12px 10px;background:#fff;cursor:pointer;text-align:center;font-family:inherit;color:#24172f}
+.plan b{display:block;font-size:26px}.plan small{display:block;font-size:14px;font-weight:700;line-height:1.3}.plan .te{display:block;margin-top:2px}
+.plan.on{border-color:#5b2a86;background:#f6effd;box-shadow:0 0 0 2px #5b2a86}
+.plan.on:after{content:"✓";position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;background:#5b2a86;color:#fff;font-size:14px;line-height:22px}
+.vrow{display:flex;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:800;margin-top:14px;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none;line-height:1.25}
+.btn .te{display:block;color:inherit;opacity:.85;font-size:14px;margin-top:2px}
+.vrow .btn{margin-top:0;font-size:16px;padding:14px 6px}
+.pri{background:#5b2a86;color:#fff;box-shadow:0 6px 16px rgba(91,42,134,.3)}
+.upi{background:#1f1235;color:#fff}
+.green{background:#1fa855;color:#fff}
+.plain{background:#fff;color:#3a1f5c;border:2px solid #ddd0ec}
+.btn:disabled{opacity:.55}
+.voicebox{background:#faf6ff;border:2px dashed #cdb8e6;border-radius:12px;padding:12px;margin-top:10px;display:none}
+.voicebox.on{display:block}.voicebox audio{width:100%;margin-top:8px}
+.rec{font-size:24px;font-weight:800;color:#a3121f;text-align:center}
+.small{background:none;border:0;color:#5b2a86;text-decoration:underline;font-size:15px;margin-top:8px;cursor:pointer;font-family:inherit}
+.err{background:#fde4e1;border:2px solid #d9534f;color:#7a1a14;border-radius:12px;padding:12px;margin-top:14px;display:none;font-size:15.5px}
+.sum{font-size:15px;color:#4b3a5a}.sum b{color:#24172f}
+.amt{font-size:40px;font-weight:900;text-align:center;margin:4px 0}
+.oid{text-align:center;font-size:15px;color:#5b4a6a}.oid b{font-size:18px;letter-spacing:.06em;color:#24172f}
+#qr{display:flex;justify-content:center;margin:12px 0 4px}#qr img,#qr svg{width:210px;height:210px;image-rendering:pixelated}
+.upiid{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:15px;margin-top:6px}.upiid code{font-size:17px;font-weight:800;background:#f3eefa;padding:4px 8px;border-radius:8px}
+.upiid button{border:1.5px solid #ddd0ec;background:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-family:inherit;color:#3a1f5c}
+ol.how{margin:6px 0 0 20px;font-size:15px;color:#4b3a5a}ol.how li{margin:4px 0}
+#utr{font-size:24px;letter-spacing:.08em;text-align:center;font-weight:700}
+.recent{font-size:14.5px}.recent a{color:#5b2a86;font-weight:700}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mobileonly{}@media (min-width:820px){.mobileonly{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="store.html">← All designs · అన్ని డిజైన్లు</a>
+  <h1 id="hTitle">Order your card<span class="te">మీ కార్డు ఆర్డర్ చేయండి</span></h1>
+  <div class="stepbar"><span class="on" id="sb1"></span><span id="sb2"></span><span id="sb3"></span></div>
+</header>
+<main>
+<div class="box recent" id="recent" style="display:none"></div>
+
+<!-- ===== Step 1: details ===== -->
+<section class="screen on" id="s1">
+  <div class="box">
+    <div class="dsel"><img id="dImg" alt="" width="84" height="112">
+      <div><div class="nm" id="dName"></div><a id="dSample" href="#" target="_blank" rel="noopener">▶ See sample · నమూనా</a></div></div>
+    <select id="dPick" aria-label="Change design"></select>
+  </div>
+
+  <label class="lbl">Choose your card <span class="te">కార్డు రకం ఎంచుకోండి</span></label>
+  <div class="plans">
+    <button type="button" class="plan" data-a="basic" id="pBasic"><b>₹<span class="pb"></span></b><small>Card</small><span class="te">కార్డు (సంగీతం లేదు)</span></button>
+    <button type="button" class="plan" data-a="voice" id="pVoice"><b>₹<span class="pv"></span></b><small>With music &amp; your voice 🎵🎙️</small><span class="te">సంగీతం &amp; మీ వాయిస్‌తో</span></button>
+  </div>
+
+  <label class="lbl" for="from">Your name (From) <span class="te">మీ పేరు (ఎవరి నుండి)</span></label>
+  <input type="text" id="from" maxlength="80" placeholder="Example: Lakshmi &amp; family" autocomplete="name">
+
+  <label class="lbl" for="to">Recipient's name (To) <span class="te">ఎవరికి</span></label>
+  <input type="text" id="to" maxlength="80" placeholder="Example: Ravi">
+
+  <label class="lbl" for="msg">Message <span class="te">సందేశం (తెలుగు కూడా రాయవచ్చు)</span></label>
+  <textarea id="msg" maxlength="1500"></textarea>
+  <div class="hint">You can change this message. <span class="te">ఈ సందేశాన్ని మార్చుకోవచ్చు.</span></div>
+
+  <label class="lbl" for="wa">Your WhatsApp number <span class="te">మీ వాట్సాప్ నంబర్</span></label>
+  <input type="tel" id="wa" inputmode="numeric" maxlength="16" placeholder="98765 43210" autocomplete="tel">
+  <div class="hint">We send your card link here. <span class="te">కార్డు లింక్ ఈ నంబర్‌కు పంపుతాం.</span></div>
+
+  <div id="voiceSec" style="display:none">
+    <label class="lbl">Your voice message (up to 1 minute) <span class="te">మీ వాయిస్ మెసేజ్ (1 నిమిషం వరకు)</span></label>
+    <div class="vrow">
+      <button class="btn plain" id="recBtn" type="button">🎤 Record now<span class="te">ఇప్పుడు రికార్డ్</span></button>
+      <button class="btn plain" id="fileBtn" type="button">📁 Choose file<span class="te">ఫైల్ ఎంచుకోండి</span></button>
+    </div>
+    <input type="file" id="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.aac,.wav,.amr,.webm" style="display:none">
+    <div class="voicebox" id="recBox">
+      <div class="rec" id="recTime">● 0:00 / 1:00</div>
+      <button class="btn pri" id="stopBtn" type="button" style="background:#a3121f">■ Stop recording<span class="te">ఆపండి</span></button>
+    </div>
+    <div class="voicebox" id="voiceBox">
+      <div>✅ Voice added: <b id="voiceName"></b></div>
+      <audio id="voicePrev" controls></audio>
+      <button class="small" id="removeVoice" type="button">Remove voice · తీసివేయండి</button>
+    </div>
+  </div>
+
+  <button class="btn pri" id="nextBtn">Next: Pay ₹<span class="amtTxt"></span> →<span class="te">తర్వాత: ₹<span class="amtTxt"></span> చెల్లించండి</span></button>
+  <div class="err" id="err1"></div>
+</section>
+
+<!-- ===== Step 2: pay ===== -->
+<section class="screen" id="s2">
+  <div class="box">
+    <div class="oid">Order <b id="oid"></b> · <span id="oDesign"></span></div>
+    <div class="amt">₹<span class="amtTxt"></span></div>
+    <div class="sum" id="oSum" style="text-align:center"></div>
+    <a class="btn upi mobileonly" id="upiBtn" href="#">📲 Pay ₹<span class="amtTxt"></span> with UPI app<span class="te">UPI యాప్‌తో చెల్లించండి (PhonePe / GPay / Paytm)</span></a>
+    <div id="qr" aria-label="UPI QR code"></div>
+    <div class="hint" style="text-align:center">Scan with any UPI app <span class="te">ఏ UPI యాప్‌తో అయినా స్కాన్ చేయండి</span></div>
+    <div class="upiid">UPI ID: <code id="upiId"></code><button type="button" id="copyUpi">Copy</button></div>
+    <div class="hint" style="text-align:center;margin-top:6px">If the button does not open your app, pay ₹<span class="amtTxt"></span> to this UPI ID. <span class="te">బటన్ పనిచేయకపోతే ఈ UPI IDకి చెల్లించండి.</span></div>
+  </div>
+
+  <div class="box">
+    <label class="lbl" for="utr" style="margin-top:0">After paying: UPI transaction ID (12 digits) <span class="te">చెల్లించిన తర్వాత: 12 అంకెల UPI ట్రాన్సాక్షన్ ID</span></label>
+    <input type="text" id="utr" inputmode="numeric" maxlength="14" placeholder="123456789012" autocomplete="off">
+    <ol class="how">
+      <li>Open the payment in your UPI app (History). <span class="te">UPI యాప్‌లో హిస్టరీలో ఆ చెల్లింపు తెరవండి.</span></li>
+      <li>Copy the 12-digit number called <b>UTR</b>, <b>UPI Ref No.</b> or <b>UPI transaction ID</b>. <span class="te">UTR / UPI Ref No. అనే 12 అంకెల నంబర్ కాపీ చేయండి.</span></li>
+    </ol>
+    <button class="btn green" id="submitBtn">✅ Submit order<span class="te">ఆర్డర్ పంపండి</span></button>
+    <div class="err" id="err2"></div>
+  </div>
+  <button class="small" id="backBtn" type="button">← Change details · వివరాలు మార్చండి</button>
+</section>
+</main>
+
+<script src="designs.js"></script>
+<script src="rec.js"></script>
+<script src="qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+(function(){
+const CFG=window.CARDS_CONFIG,$=id=>document.getElementById(id);
+const sb=window.supabase&&supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+document.querySelectorAll('.pv').forEach(e=>e.textContent=CFG.priceVoice);document.querySelectorAll('.pb').forEach(e=>e.textContent=CFG.priceBasic);
+const netMsg='No internet. Please switch on mobile data or Wi-Fi and try again. / ఇంటర్నెట్ లేదు, మళ్ళీ ప్రయత్నించండి.';
+function err(box,t){const e=$(box);e.innerHTML=t;e.style.display=t?'block':'none';if(t)e.scrollIntoView({behavior:'smooth',block:'center'})}
+function busy(btn,on,text){if(on){btn.dataset.html=btn.innerHTML;btn.innerHTML='<span class="spin"></span>'+text;btn.disabled=true}else{btn.innerHTML=btn.dataset.html||btn.innerHTML;btn.disabled=false}}
+function show(n){['s1','s2'].forEach((s,i)=>$(s).classList.toggle('on',i+1===n));['sb1','sb2','sb3'].forEach((s,i)=>$(s).classList.toggle('on',i<n));scrollTo(0,0)}
+function rand(n,chars){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,b=>chars?chars[b%chars.length]:b.toString(16).padStart(2,'0')).join('')}
+const newId=()=>rand(6,'ABCDEFGHJKMNPQRSTUVWXYZ23456789');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- recent orders on this phone ---- */
+let recent=[];try{recent=JSON.parse(localStorage.getItem('cardorders')||'[]')}catch(e){}
+if(recent.length){$('recent').style.display='block';$('recent').innerHTML='🧾 Your orders · మీ ఆర్డర్లు: '+recent.slice(0,5).map(o=>'<a href="status.html?t='+encodeURIComponent(o.token)+'">'+esc(o.id)+'</a>').join(' · ')}
+
+/* ---- state (kept on the phone so it survives switching to the UPI app) ---- */
+const params=new URLSearchParams(location.search);
+let st={};try{st=JSON.parse(localStorage.getItem('cardorder-draft')||'{}')}catch(e){}
+if(!st.t||Date.now()-st.t>36e5*24||(params.get('d')&&params.get('d')!==st.design))st={};
+const DIDS=DESIGNS.map(d=>d.id);
+st.design=DIDS.includes(params.get('d'))?params.get('d'):(DIDS.includes(st.design)?st.design:DESIGNS[0].id);
+st.plan=st.plan||(params.get('p')==='basic'?'basic':params.get('p')==='voice'?'voice':'voice');
+function save(){st.t=Date.now();st.from=$('from').value;st.to=$('to').value;st.msg=$('msg').value;st.wa=$('wa').value;st.utr=$('utr').value;try{localStorage.setItem('cardorder-draft',JSON.stringify(st))}catch(e){}}
+const amount=()=>st.plan==='voice'?CFG.priceVoice:CFG.priceBasic;
+
+$('dPick').innerHTML=DESIGNS.map(d=>'<option value="'+d.id+'">'+d.emoji+' '+esc(d.name)+' · '+esc(d.nameTe)+'</option>').join('');
+function setDesign(id,keepMsg){const old=findDesign(st.design);st.design=id;const d=findDesign(id);
+  $('dImg').src='previews/'+d.id+'-s.webp';$('dName').innerHTML=d.emoji+' '+esc(d.name)+'<span class="te">'+esc(d.nameTe)+'</span>';
+  $('dSample').href=CFG.siteUrl+'?c=demo-'+d.id+(st.plan==='basic'?'':'');$('dPick').value=d.id;
+  if(!keepMsg&&(!$('msg').value.trim()||$('msg').value.trim()===old.sampleMessage.trim()))$('msg').value=d.sampleMessage;
+  if(history.replaceState){const u=new URL(location.href);u.searchParams.set('d',d.id);history.replaceState(null,'',u)}}
+$('dPick').onchange=()=>{setDesign($('dPick').value);save()};
+function setPlan(p){st.plan=p;$('pBasic').classList.toggle('on',p==='basic');$('pVoice').classList.toggle('on',p==='voice');
+  $('voiceSec').style.display=p==='voice'?'block':'none';document.querySelectorAll('.amtTxt').forEach(e=>e.textContent=amount());save()}
+$('pBasic').onclick=()=>setPlan('basic');$('pVoice').onclick=()=>setPlan('voice');
+$('from').value=st.from||'';$('to').value=st.to||'';$('wa').value=st.wa||'';$('utr').value=st.utr||'';
+$('msg').value=st.msg||findDesign(st.design).sampleMessage;
+setDesign(st.design,true);setPlan(st.plan);
+['from','to','msg','wa','utr'].forEach(id=>$(id).addEventListener('input',save));
+
+/* ---- voice ---- */
+function showVoice(name,src){$('voiceName').textContent=name;const a=$('voicePrev');a.src=src;$('voiceBox').classList.add('on')}
+if(st.voicePath)showVoice(st.voiceName||'Voice',CFG.supabaseUrl+'/storage/v1/object/public/'+CFG.voiceBucket+'/'+st.voicePath);
+const V=VoiceNote({
+  onVoice(v){err('err1','');st.voicePath=null;st.voiceName=v.name;save();const a=$('voicePrev');if(a.src&&a.src.startsWith('blob:'))URL.revokeObjectURL(a.src);showVoice(v.name,URL.createObjectURL(v.blob))},
+  onError(m){err('err1',m)},
+  onTick(s){$('recTime').textContent='● 0:'+String(s).padStart(2,'0')+' / 1:00'},
+  onState(s){$('recBox').classList.toggle('on',s==='recording');if(s==='recording')$('voiceBox').classList.remove('on');$('recBtn').disabled=$('fileBtn').disabled=s==='recording'}
+});
+$('recBtn').onclick=()=>{err('err1','');V.record()};
+$('stopBtn').onclick=()=>V.stop();
+$('fileBtn').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f){err('err1','');V.pickFile(f)}};
+$('removeVoice').onclick=()=>{V.clear();st.voicePath=null;st.voiceName=null;save();const a=$('voicePrev');a.pause();a.removeAttribute('src');$('voiceBox').classList.remove('on')};
+
+function normWa(v){let d=(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return /^91[6-9]\d{9}$/.test(d)?d:null}
+
+/* ---- step 1 -> 2 ---- */
+$('nextBtn').onclick=async()=>{
+  err('err1','');
+  const from=$('from').value.trim(),to=$('to').value.trim(),msg=$('msg').value.trim();
+  if(!from){err('err1','Please write your name (From). / మీ పేరు రాయండి.');$('from').focus();return}
+  if(!to){err('err1','Please write the recipient’s name (To). / ఎవరికి అని రాయండి.');$('to').focus();return}
+  if(!msg){err('err1','Please write a message. / సందేశం రాయండి.');$('msg').focus();return}
+  if(!normWa($('wa').value)){err('err1','Please type your 10-digit WhatsApp number. / 10 అంకెల వాట్సాప్ నంబర్ రాయండి.');$('wa').focus();return}
+  if(st.plan==='voice'){
+    if(V.recording()){err('err1','Please stop the recording first. / ముందు రికార్డింగ్ ఆపండి.');return}
+    if(!V.voice&&!st.voicePath&&!confirm('No voice message added. Continue without your voice? (The card will still have music.)\nవాయిస్ లేకుండా కొనసాగాలా?'))return;
+    if(V.voice&&!st.voicePath){
+      if(!sb){err('err1',netMsg);return}
+      const btn=$('nextBtn');busy(btn,true,'Uploading voice… / అప్‌లోడ్ అవుతోంది');
+      const path='orders/'+new Date().toISOString().slice(0,10)+'/'+rand(9)+'.'+V.voice.ext;
+      const {error}=await sb.storage.from(CFG.voiceBucket).upload(path,V.voice.blob,{contentType:V.voice.type,upsert:false,cacheControl:'31536000'});
+      busy(btn,false);
+      if(error){const m=error.message||'';err('err1',/fetch|network|load failed/i.test(m)?netMsg:/mime|type/i.test(m)?'This voice file type is not accepted. Please record again, or choose an .mp3 / .m4a / .ogg file.':/size|large|exceed/i.test(m)?'The voice file is too big. Please use a shorter voice message.':'Could not upload the voice. Please try again. ('+esc(m)+')');return}
+      st.voicePath=path;
+    }
+  }
+  if(!st.id)st.id=newId();
+  save();goPay();
+};
+function goPay(){
+  const d=findDesign(st.design),amt=amount();
+  $('oid').textContent=st.id;$('oDesign').textContent=d.emoji+' '+d.name;
+  $('oSum').innerHTML='From <b>'+esc($('from').value.trim())+'</b> to <b>'+esc($('to').value.trim())+'</b>'+(st.plan==='voice'?' · 🎵 music'+(st.voicePath?' + 🎙️ voice':''):'');
+  const upi='upi://pay?pa='+encodeURIComponent(CFG.upiId).replace('%40','@')+'&pn='+encodeURIComponent(CFG.upiName)+'&am='+amt+'&cu=INR&tn='+encodeURIComponent('Card '+st.id);
+  $('upiBtn').href=upi;$('upiId').textContent=CFG.upiId;
+  if(window.qrcode){const q=qrcode(0,'M');q.addData(upi);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:3,scalable:true})}
+  else $('qr').innerHTML='';
+  document.querySelectorAll('.amtTxt').forEach(e=>e.textContent=amt);
+  st.step=2;save();show(2);
+}
+$('copyUpi').onclick=async()=>{try{await navigator.clipboard.writeText(CFG.upiId);$('copyUpi').textContent='✅ Copied'}catch(e){$('copyUpi').textContent='Press & hold to copy'}setTimeout(()=>$('copyUpi').textContent='Copy',2500)};
+$('upiBtn').addEventListener('click',()=>{st.paidClick=Date.now();save()});
+$('backBtn').onclick=()=>{st.step=1;save();show(1)};
+
+/* ---- submit ---- */
+$('submitBtn').onclick=async()=>{
+  err('err2','');
+  const utr=$('utr').value.replace(/\D/g,'');
+  if(!/^\d{12}$/.test(utr)){err('err2','The UPI transaction ID must have exactly 12 digits. / UTR లో 12 అంకెలు ఉండాలి.');$('utr').focus();return}
+  if(!sb){err('err2',netMsg);return}
+  const btn=$('submitBtn');busy(btn,true,'Sending order… / పంపుతోంది');
+  const d=findDesign(st.design),amt=amount(),wa=normWa($('wa').value);
+  const args={p_design:d.id,p_sender:$('from').value.trim(),p_recipient:$('to').value.trim(),p_message:$('msg').value.trim(),p_whatsapp:wa,p_amount:amt,p_utr:utr,p_voice_path:st.plan==='voice'?(st.voicePath||null):null};
+  let res;
+  for(let i=0;i<3;i++){res=await sb.rpc('place_order',Object.assign({p_id:st.id},args));
+    if(res.error&&/ID_TAKEN/.test(res.error.message)){st.id=newId();continue}break}
+  if(res.error){busy(btn,false);const m=res.error.message||'';
+    err('err2',/UTR_USED/.test(m)?'This UPI transaction ID was already used for another order. Please check the number. If you think this is a mistake, message us on WhatsApp. / ఈ UTR ఇప్పటికే వాడబడింది.':/fetch|network|load failed/i.test(m)?netMsg:'Sorry, the order could not be sent. Please try again. ('+esc(m)+')');return}
+  const token=res.data;
+  recent.unshift({id:st.id,token,design:d.id,t:Date.now()});try{localStorage.setItem('cardorders',JSON.stringify(recent.slice(0,20)));localStorage.removeItem('cardorder-draft')}catch(e){}
+  const note='New card order '+st.id+', ₹'+amt+', UTR '+utr+', '+d.name+'\nFrom: '+args.p_sender+' → To: '+args.p_recipient+(args.p_voice_path?'\n🎙️ with voice':'');
+  const waUrl='https://wa.me/'+CFG.whatsappNumber+'?text='+encodeURIComponent(note);
+  try{sessionStorage.setItem('cardorder-notify',waUrl)}catch(e){}
+  const statusUrl='status.html?t='+encodeURIComponent(token)+'&new=1';
+  let w=null;try{w=window.open(waUrl,'_blank')}catch(e){}
+  location.replace(statusUrl+(w?'&wa=1':''));
+};
+if(st.step===2&&st.id)goPay();
+})();
+</script>
+</body>
+</html>
