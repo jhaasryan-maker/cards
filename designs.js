@@ -13,7 +13,7 @@ window.CARDS_CONFIG = {
   priceBasic: 25,                   // ₹ card (owner confirmed 2026-12-15)
   priceVoice: 45,                   // ₹ with music & voice message (owner confirmed 2026-12-15)
   upiId: '8008689412@ybl',          // customers pay here (order.html)
-  upiName: 'Leela Greeting Cards',
+  upiName: 'BV Sasi Bushan Rao',
   assetVersion: '3'                 // bump after changing files in d/ so phones get the new copy
 };
 
