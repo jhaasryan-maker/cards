@@ -311,7 +311,7 @@ $('createBtn').onclick=async()=>{
     btn.innerHTML='<span class="spin"></span>Saving card…';
     const {data,error}=await sb.from('cards').insert({design:design.id,to_name:to,message:msg,from_name:from,voice_path,music:$('musicChk').checked}).select('id').single();
     if(error)throw error;
-    lastLink=CFG.siteUrl+design.id+'/?c='+data.id; // design folder = right WhatsApp preview picture
+    lastLink=CFG.siteUrl+design.id+'/?'+data.id; // design folder = right WhatsApp preview picture
     lastShare=design.shareText(to,from,lastLink);
     $('cardLink').textContent=lastLink;busy(btn,false);$('sDone').dataset.last='1';show('sDone');
   }catch(e){
@@ -354,7 +354,7 @@ async function loadOrders(spin){
   drawOrders();
   clearTimeout(ordTimer);ordTimer=setTimeout(()=>{if($('sOrders').classList.contains('on'))loadOrders()},30000);
 }
-function cardLinkFor(o){const d=findDesign(o.design);const link=CFG.siteUrl+d.id+'/?c='+o.card_id;return {link,share:d.shareText(o.recipient_name,o.sender_name,link)}}
+function cardLinkFor(o){const d=findDesign(o.design);const link=CFG.siteUrl+d.id+'/?'+o.card_id;return {link,share:d.shareText(o.recipient_name,o.sender_name,link)}}
 function drawOrders(){
   const box=$('ordList');
   if(!orders.length){box.innerHTML='<p style="text-align:center;margin-top:20px;color:#7a6a55">No '+($('showDone').checked?'':'pending ')+'orders right now. <span class="te">ఆర్డర్లు లేవు</span></p>';return}

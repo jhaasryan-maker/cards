@@ -16,7 +16,9 @@
 <meta property="og:url" content="https://jhaasryan-maker.github.io/cards/church/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jhaasryan-maker.github.io/cards/og/church.jpg">
-<meta name="theme-color" content="#0b1a2c">
+<meta name="theme-color" content="#260408">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="https://jhaasryan-maker.github.io/cards/church/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
@@ -119,10 +121,13 @@ function canvas2d(){const x=fx.getContext('2d');const r=()=>{const d=Math.min(de
 /* ---------------- load ---------------- */
 const statusEl=$('status');function fail(t){statusEl.innerHTML=t}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+/* card code: ?c=CODE (old links) or the short form ?CODE (e.g. …/cards/birthday/?rr4zck); extra params such as &fbclid=… are ignored */
+function cardCode(){const c=(Q.get('c')||'').trim();if(c)return c;
+  for(const [k,v] of Q){if(v===''&&/^[A-Za-z0-9_-]{3,40}$/.test(k))return k}return ''}
 async function getCard(){
   const pv=Q.get('preview');
   if(pv){const d=findDesign(pv);return {id:'preview',music:Q.get('music')!=='0',design:d.id,to_name:Q.get('to')||'Friend',message:Q.get('msg')||d.sampleMessage,from_name:Q.get('from')||'Your name',voiceUrl:Q.get('voice')||null}}
-  const code=(Q.get('c')||'demo').trim();
+  const code=cardCode()||'demo';
   const r=await fetch(CFG.supabaseUrl+'/rest/v1/cards?select=*&id=eq.'+encodeURIComponent(code),{headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,Accept:'application/json'}});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const card=(await r.json())[0]||null;
@@ -149,15 +154,25 @@ async function load(){
   if(card.music===false)document.body.classList.add('nomusic');
   if(card.voiceUrl)setupVoice(card.voiceUrl);
   let opened=false;
+  /* Full screen when the card is opened: hides the address bar on Android (Chrome and WhatsApp's in-app browser).
+     iPhone Safari has no Fullscreen API for pages, so nothing happens there. Asked for once per tap until it works;
+     if the person leaves full screen (Back button / swipe), we do not force it again. ?fs=0 turns it off. */
+  let fsOn=false;
+  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  function goFull(){if(fsOn||fsEl()||Q.get('fs')==='0'||window.self!==window.top)return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;
+    window.__fsCalls=(window.__fsCalls||0)+1;try{const p=f.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{fsOn=true}).catch(()=>{})}catch(e){}}
+  ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{if(fsEl())fsOn=true;window.__fs=!!fsEl();setTimeout(()=>dispatchEvent(new Event('resize')),60)}));
+  ['click','touchend'].forEach(t=>document.addEventListener(t,()=>{if(opened)goFull()},true));
   const api={card,design,text:T,stage,fx,canvas2d,fit,sound,noise,ensureAC,startMusic,toggleVoice,
     hasVoice:!!card.voiceUrl,get opened(){return opened},
-    open(){if(opened)return;opened=true;document.body.classList.add('open');startMusic();if(voiceAudio){try{voiceAudio.load()}catch(e){}}window.__opened=true}};
+    open(){if(opened)return;opened=true;goFull();document.body.classList.add('open');startMusic();if(voiceAudio){try{voiceAudio.load()}catch(e){}}window.__opened=true}};
   window.__cardApi=api;
   document.body.classList.add('ready');
   const ctl=(def.init&&def.init(api))||{};
   if(Q.get('open')==='1'&&ctl.reveal)ctl.reveal();
   window.__cardReady=true;
 }
+addEventListener('beforeinstallprompt',e=>e.preventDefault()); // no "Install app" banner for card receivers
 load();
 })();
 </script>

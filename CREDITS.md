@@ -16,8 +16,11 @@ Files in `img/` are resized/cropped copies (720–860 px, WebP).
 
 Drawn in SVG for this site (no outside image): bethlehem (Star of Bethlehem nativity silhouette), church (church & candles), wreath (wreath, poinsettias, bells), santa (tree, Santa, village).
 
+Happy Birthday cards (added 2026-12-17): cake, confetti, gift, roses, jungle, golden, party, amma, nanna, blessing, bro – all pictures drawn in SVG/CSS for this site (no outside images, no photos). Fonts: Google Fonts (SIL Open Font License): Pacifico, Lobster, Great Vibes, Fredoka, Cinzel Decorative, Dancing Script, Playfair Display, Righteous, Baloo Tammudu 2, Noto Sans Telugu.
+
 ## Bible verses
 English: King James Version (public domain). Telugu: పరిశుద్ధ గ్రంథము O.V. Bible (BSI) — the Telugu Old Version (translation dated 1880 on textgridrep.org), checked against bible.com TELUBSI on 2026-12-15. Some Telugu lines are shortened excerpts of the verse (marked … where words are left out).
 
 ## Music
 All tunes are public-domain carols synthesized in the browser: Joy to the World, Away in a Manger (Kirkpatrick), Silent Night, The First Noel, Hark! the Herald Angels Sing, O Come All Ye Faithful, Deck the Halls, Jingle Bells, We Wish You a Merry Christmas.
+Birthday cards: “Happy Birthday to You” (melody by Mildred & Patty Hill, public domain), arranged and synthesized in the browser.

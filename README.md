@@ -16,7 +16,16 @@ Live site: https://jhaasryan-maker.github.io/cards/
 | `previews/` | `<id>.png` (600×800 real screenshot), `<id>.webp` (store tile), `<id>-s.webp` (maker thumbnail). |
 | `og/<id>.jpg`, `og-card.jpg`, `og-store.jpg` | WhatsApp/Facebook link-preview pictures (1200×630). |
 
-Designs (20): christmas + 12 traditional Christmas cards (holynativity, madonna, holyfamily, wisemen, gloria, mothermary, holynight, bethlehem, church, wreath, santa, xmasnewyear), newyear, sankranti, birthday, scratch, anniversary, thankyou, devotional.
+Designs (31): christmas + 12 traditional Christmas cards (holynativity, madonna, holyfamily, wisemen, gloria, mothermary, holynight, bethlehem, church, wreath, santa, xmasnewyear), newyear, sankranti, birthday + 11 Happy Birthday cards (cake, confetti, gift, roses, jungle, golden, party, amma, nanna, blessing, bro), scratch, anniversary, thankyou, devotional.
+
+The 11 Happy Birthday cards (2026-12-17) are GENERATED: edit `test/bday/gen.py` (texts, colours, how each opens), `test/bday/art.py` (drawn pictures), `test/bday/songs.py` (Happy Birthday arrangements) and run `python3 gen.py`. Screenshots: `python3 bday/shots.py BASE ids`.
+
+## Card links
+- Short form (used by the Maker, Orders and status page since 2026-12-17): `…/cards/<design>/?CODE`, e.g. `…/cards/birthday/?rr4zck`.
+- Old forms keep working: `…/cards/<design>/?c=CODE`, `…/cards/?c=CODE`, `…/cards/?CODE`.
+
+## Full screen
+The viewer (`index.html`, so every design) asks for full screen when the receiver taps to open the card: hides the address bar on Android Chrome and in WhatsApp's in-app browser. iPhone Safari has no Fullscreen API for pages, so there the card stays in the normal browser view. Back button / swipe leaves full screen; the card does not force it again. `?fs=0` turns it off. Each design folder also has `manifest.webmanifest` (display: fullscreen, theme colour of the design; used only if someone adds the card to the home screen; the install banner is suppressed).
 
 The 12 traditional Christmas cards are GENERATED: edit `test/xmas/gen.py` (texts, colours, verses), `test/xmas/art.py` (drawn pictures), `test/xmas/songs.py` (carols) in the Hark workspace and run `python3 gen.py`. Paintings live in `img/`; credits in `CREDITS.md`.
 

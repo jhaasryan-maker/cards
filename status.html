@@ -82,7 +82,7 @@ async function poll(){
     $('keep').style.display='block';
   }else if(o.status==='approved'&&o.card_id){
     clearInterval(timer);$('keep').style.display='none';
-    lastLink=CFG.siteUrl+d.id+'/?c='+o.card_id;lastShare=d.shareText(o.recipient_name,o.sender_name,lastLink);
+    lastLink=CFG.siteUrl+d.id+'/?'+o.card_id;lastShare=d.shareText(o.recipient_name,o.sender_name,lastLink);
     state('🎉','Your card is ready!','మీ కార్డు సిద్ధం!','<div class="link" id="cardLink">'+esc(lastLink)+'</div>'+
       '<a class="btn green" id="shareBtn" href="https://wa.me/?text='+encodeURIComponent(lastShare)+'">🟢 Share on WhatsApp<span class="te">వాట్సాప్‌లో పంపండి</span></a>'+
       '<button class="btn plain" id="copyBtn" type="button">📋 Copy link<span class="te">లింక్ కాపీ చేయండి</span></button>'+
